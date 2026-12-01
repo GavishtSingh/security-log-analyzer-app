@@ -1,0 +1,68 @@
+{
+  "login_ms": {
+    "median": 205.80780000000232,
+    "p95": 208.98689999967246
+  },
+  "ingest_10k_auth": {
+    "lines": 10000,
+    "bytes": 974518,
+    "alerts": 307,
+    "runs": 3,
+    "median_wall_s": 1.6180044000002454,
+    "lines_per_s": 6180.452908532562,
+    "median_cpu_percent": 89.2,
+    "peak_rss_mb": 128.19921875
+  },
+  "ingest_real_web": {
+    "lines": 14413,
+    "bytes": 2936447,
+    "alerts": 7,
+    "runs": 3,
+    "median_wall_s": 2.4869935000001533,
+    "lines_per_s": 5795.350892553242,
+    "median_cpu_percent": 89.4,
+    "peak_rss_mb": 149.171875
+  },
+  "api_ms": {
+    "GET /api/dashboard": {
+      "median": 14.149149999866495,
+      "p95": 20.48689999992348,
+      "max": 20.961600000191538
+    },
+    "GET /api/alerts (50)": {
+      "median": 8.656400000063513,
+      "p95": 9.746499999891967,
+      "max": 10.081500000069354
+    },
+    "GET /api/alerts/{id}": {
+      "median": 8.883900000000722,
+      "p95": 9.696599999642785,
+      "max": 12.183900000309222
+    },
+    "GET /api/events (50)": {
+      "median": 10.969550000027084,
+      "p95": 11.977200000274024,
+      "max": 13.195500000165339
+    },
+    "GET /api/events search": {
+      "median": 82.87840000002689,
+      "p95": 98.44239999983984,
+      "max": 114.84100000006947
+    },
+    "GET /api/rules": {
+      "median": 4.132000000026892,
+      "p95": 4.921100000046863,
+      "max": 5.712300000141113
+    }
+  },
+  "events_in_db": 73239,
+  "idle_rss_mb": 87.109375,
+  "final_rss_mb": 148.30859375,
+  "machine": {
+    "cpu": "AMD Ryzen 7 5800H (8 cores, 16 threads)",
+    "ram_gb": 32,
+    "os": "Windows 11",
+    "python": "3.13.7",
+    "database": "PostgreSQL 18.7 (local)"
+  }
+}

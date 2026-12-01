@@ -1,0 +1,34 @@
+flowchart TB
+  USR["Analyst / Administrator"]
+  SRV["Monitored servers"]
+  P1(("1.0<br/>Authenticate and<br/>manage users"))
+  P2(("2.0<br/>Ingest and<br/>normalize"))
+  P3(("3.0<br/>Detect"))
+  P4(("4.0<br/>Map to<br/>MITRE ATT&CK"))
+  P5(("5.0<br/>Manage alerts"))
+  P6(("6.0<br/>Simulate<br/>attacks"))
+  D1[("D1 Users")]
+  D2[("D2 Log files")]
+  D3[("D3 Events")]
+  D4[("D4 Detection rules")]
+  D5[("D5 Alerts and alert events")]
+  D6[("D6 MITRE techniques")]
+  USR -- "username, password" --> P1
+  P1 -- "JWT token, role" --> USR
+  P1 <-- "user records" --> D1
+  SRV -- "raw log file" --> P2
+  USR -- "upload request" --> P2
+  USR -- "run simulator" --> P6
+  P6 -- "synthetic log text" --> P2
+  P2 -- "file metadata" --> D2
+  P2 -- "normalized events" --> D3
+  D3 -- "events of the file" --> P3
+  D4 -- "thresholds, windows" --> P3
+  USR -- "rule settings (admin)" --> D4
+  P3 -- "findings" --> P4
+  D6 -- "technique, tactic" --> P4
+  P4 -- "alert and evidence links" --> D5
+  D5 -- "alerts" --> P5
+  USR -- "status change, notes" --> P5
+  P5 -- "updated alert" --> D5
+  P5 -- "alerts, dashboard" --> USR

@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph BROWSER["Web browser: React console"]
+    direction LR
+    UI["pages/*.jsx<br/>components.jsx"] --> APIJS["api.js<br/>fetch + JWT"]
+    UI --> AUTH["auth.jsx<br/>session"]
+  end
+  subgraph SERVER["FastAPI application (uvicorn)"]
+    direction TB
+    subgraph API["API layer"]
+      direction LR
+      R["routers.py"] --- SC["schemas.py"] --- SE["security.py"]
+    end
+    subgraph LOGIC["Business logic"]
+      direction LR
+      SV["services.py"] --- PA["parsers.py"] --- DE["detection.py"] --- TR["triage.py"] --- SI["simulator.py"]
+    end
+    subgraph DATA["Data access"]
+      MO["models.py, database.py<br/>SQLAlchemy ORM"]
+    end
+    API --> LOGIC --> DATA
+  end
+  DB[("PostgreSQL 18")]
+  BROWSER -- "HTTP JSON /api/*" --> SERVER
+  DATA -- "SQL via psycopg 3" --> DB

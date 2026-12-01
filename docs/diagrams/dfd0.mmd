@@ -1,0 +1,7 @@
+flowchart LR
+  SRV["Monitored servers<br/>(Linux, Apache/Nginx)"]
+  USR["Analyst / Administrator"]
+  P0(("0.0<br/>Security Log<br/>Analyzer"))
+  SRV -- "raw log files: auth.log, syslog, access.log, JSON" --> P0
+  USR -- "credentials, uploads, triage decisions, rule settings" --> P0
+  P0 -- "alerts with evidence, MITRE technique, dashboards, events" --> USR

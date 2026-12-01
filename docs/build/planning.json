@@ -1,0 +1,260 @@
+{
+  "size": {
+    "backend_sloc": 1161,
+    "frontend_sloc": 1189,
+    "config_sloc": 90,
+    "delivered_sloc": 2440,
+    "test_sloc": 313,
+    "kloc": 2.44
+  },
+  "cocomo_basic": {
+    "mode": "organic",
+    "a": 2.4,
+    "b": 1.05,
+    "c": 2.5,
+    "d": 0.38,
+    "effort_pm": 6.123088821668717,
+    "tdev_months": 4.977242733586666,
+    "staff": 1.2302170397175587,
+    "productivity": 398.49168794762477
+  },
+  "cocomo_intermediate": {
+    "eaf": 1.2375333425,
+    "effort_pm": 10.1033687678721,
+    "tdev_months": 6.020563848795302,
+    "staff": 1.6781432805323966,
+    "drivers": [
+      {
+        "code": "RELY",
+        "name": "Required reliability",
+        "rating": "High",
+        "multiplier": 1.15,
+        "reason": "a missed or wrong alert has security impact"
+      },
+      {
+        "code": "CPLX",
+        "name": "Product complexity",
+        "rating": "High",
+        "multiplier": 1.15,
+        "reason": "parsing, sliding windows and a state machine"
+      },
+      {
+        "code": "AEXP",
+        "name": "Applications experience",
+        "rating": "Low",
+        "multiplier": 1.13,
+        "reason": "first SIEM-style tool the team has built"
+      },
+      {
+        "code": "MODP",
+        "name": "Modern programming practices",
+        "rating": "High",
+        "multiplier": 0.91,
+        "reason": "git, code review, automated tests"
+      },
+      {
+        "code": "TOOL",
+        "name": "Use of software tools",
+        "rating": "High",
+        "multiplier": 0.91,
+        "reason": "FastAPI, React, pytest, Docker"
+      }
+    ]
+  },
+  "cpm": {
+    "activities": [
+      {
+        "id": "A",
+        "name": "Requirements and UML class design",
+        "days": 5,
+        "pred": [],
+        "es": 0,
+        "ef": 5,
+        "ls": 0,
+        "lf": 5,
+        "slack": 0,
+        "critical": true
+      },
+      {
+        "id": "B",
+        "name": "Database schema: User, LogFile, Event, Alert, Rule, MITRE",
+        "days": 3,
+        "pred": [
+          "A"
+        ],
+        "es": 5,
+        "ef": 8,
+        "ls": 5,
+        "lf": 8,
+        "slack": 0,
+        "critical": true
+      },
+      {
+        "id": "C",
+        "name": "Authentication and roles (User, JWT, bcrypt)",
+        "days": 4,
+        "pred": [
+          "B"
+        ],
+        "es": 8,
+        "ef": 12,
+        "ls": 21,
+        "lf": 25,
+        "slack": 13,
+        "critical": false
+      },
+      {
+        "id": "D",
+        "name": "Parser registry and normalization (LogFile, Event)",
+        "days": 6,
+        "pred": [
+          "B"
+        ],
+        "es": 8,
+        "ef": 14,
+        "ls": 8,
+        "lf": 14,
+        "slack": 0,
+        "critical": true
+      },
+      {
+        "id": "E",
+        "name": "MITRE catalogue and rule settings (MitreTechnique, DetectionRule)",
+        "days": 2,
+        "pred": [
+          "B"
+        ],
+        "es": 8,
+        "ef": 10,
+        "ls": 12,
+        "lf": 14,
+        "slack": 4,
+        "critical": false
+      },
+      {
+        "id": "F",
+        "name": "Detection engine: five sliding-window rules",
+        "days": 7,
+        "pred": [
+          "D",
+          "E"
+        ],
+        "es": 14,
+        "ef": 21,
+        "ls": 14,
+        "lf": 21,
+        "slack": 0,
+        "critical": true
+      },
+      {
+        "id": "G",
+        "name": "Alerts, evidence links and triage (Alert, AlertEvent)",
+        "days": 4,
+        "pred": [
+          "F"
+        ],
+        "es": 21,
+        "ef": 25,
+        "ls": 21,
+        "lf": 25,
+        "slack": 0,
+        "critical": true
+      },
+      {
+        "id": "H",
+        "name": "REST API layer",
+        "days": 4,
+        "pred": [
+          "C",
+          "G"
+        ],
+        "es": 25,
+        "ef": 29,
+        "ls": 25,
+        "lf": 29,
+        "slack": 0,
+        "critical": true
+      },
+      {
+        "id": "I",
+        "name": "React console (9 screens)",
+        "days": 8,
+        "pred": [
+          "H"
+        ],
+        "es": 29,
+        "ef": 37,
+        "ls": 29,
+        "lf": 37,
+        "slack": 0,
+        "critical": true
+      },
+      {
+        "id": "J",
+        "name": "Testing: unit, integration, white and black box",
+        "days": 5,
+        "pred": [
+          "H"
+        ],
+        "es": 29,
+        "ef": 34,
+        "ls": 32,
+        "lf": 37,
+        "slack": 3,
+        "critical": false
+      },
+      {
+        "id": "K",
+        "name": "Docker deployment and documentation",
+        "days": 3,
+        "pred": [
+          "I",
+          "J"
+        ],
+        "es": 37,
+        "ef": 40,
+        "ls": 37,
+        "lf": 40,
+        "slack": 0,
+        "critical": true
+      }
+    ],
+    "project_days": 40,
+    "critical_path": [
+      "A",
+      "B",
+      "D",
+      "F",
+      "G",
+      "H",
+      "I",
+      "K"
+    ],
+    "paths": [
+      {
+        "path": "A-B-D-F-G-H-I-K",
+        "days": 40
+      },
+      {
+        "path": "A-B-D-F-G-H-J-K",
+        "days": 37
+      },
+      {
+        "path": "A-B-E-F-G-H-I-K",
+        "days": 36
+      },
+      {
+        "path": "A-B-E-F-G-H-J-K",
+        "days": 33
+      },
+      {
+        "path": "A-B-C-H-I-K",
+        "days": 27
+      },
+      {
+        "path": "A-B-C-H-J-K",
+        "days": 24
+      }
+    ]
+  }
+}

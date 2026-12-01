@@ -1,0 +1,36 @@
+sequenceDiagram
+  autonumber
+  actor A as Analyst
+  participant UI as React console
+  participant API as FastAPI
+  participant SVC as ingest_log
+  participant P as parsers
+  participant D as detection
+  participant DB as PostgreSQL
+  A->>UI: choose file, Upload
+  UI->>API: POST /api/logs/upload + JWT
+  API->>DB: load user from token
+  alt token invalid
+    API-->>UI: 401 Unauthorized
+  end
+  alt file over 10 MB
+    API-->>UI: 413 Content Too Large
+  end
+  API->>SVC: ingest_log(file)
+  SVC->>P: parse_text(text)
+  P->>P: detect_format()
+  alt format unknown
+    P-->>UI: 422 Unprocessable
+  end
+  P-->>SVC: events + rejected lines
+  SVC->>DB: INSERT log file, events
+  SVC->>DB: SELECT rules
+  SVC->>D: run_rules(events, rules)
+  loop each enabled rule
+    D->>D: sliding window check
+  end
+  D-->>SVC: findings
+  SVC->>DB: INSERT alerts, COMMIT
+  SVC-->>API: summary
+  API-->>UI: 201 Created
+  UI-->>A: result card

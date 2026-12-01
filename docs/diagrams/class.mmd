@@ -1,0 +1,79 @@
+classDiagram
+  direction LR
+  class User {
+    +int id
+    +str username
+    -str password_hash
+    +str role
+    +bool is_active
+    +datetime created_at
+  }
+  class LogFile {
+    +int id
+    +str filename
+    +str log_format
+    +int size_bytes
+    +int line_count
+    +int parsed_count
+    +int rejected_count
+    +int alert_count
+    +datetime uploaded_at
+  }
+  class Event {
+    +int id
+    +int line_number
+    +datetime timestamp
+    +str source_format
+    +str host
+    +str process
+    +str event_type
+    +str outcome
+    +str source_ip
+    +str username
+    +str http_method
+    +str http_path
+    +int http_status
+    +str message
+    +str raw
+  }
+  class MitreTechnique {
+    +str id
+    +str name
+    +str tactic
+    +str url
+  }
+  class DetectionRule {
+    +int id
+    +str code
+    +str name
+    +str description
+    +int threshold
+    +int window_seconds
+    +bool enabled
+    +str recommendation
+  }
+  class Alert {
+    +int id
+    +str severity
+    +str title
+    +str description
+    +str source_ip
+    +str username
+    +datetime first_seen
+    +datetime last_seen
+    +int event_count
+    +json evidence
+    +str status
+    +str notes
+  }
+  class AlertEvent {
+    +int alert_id
+    +int event_id
+  }
+  User "1" --> "0..*" LogFile : uploads
+  LogFile "1" *-- "0..*" Event : contains
+  LogFile "1" --> "0..*" Alert : produces
+  MitreTechnique "1" --> "1..*" DetectionRule : classifies
+  DetectionRule "1" --> "0..*" Alert : raises
+  Alert "1" *-- "1..*" AlertEvent : evidence
+  Event "1" --> "0..*" AlertEvent : cited by

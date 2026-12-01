@@ -1,0 +1,19 @@
+flowchart TB
+  R["Requirements and overall design (Lab Evaluation 1)"]
+  subgraph INC[" "]
+    direction LR
+    subgraph I1["Increment 1"]
+      direction TB
+      a1["Parsers and<br/>normalization"] --> b1["Unit tests on<br/>sample and real logs"]
+    end
+    subgraph I2["Increment 2"]
+      direction TB
+      a2["Database, login, rules,<br/>alerts, triage, REST API"] --> b2["Unit and<br/>API tests"]
+    end
+    subgraph I3["Increment 3"]
+      direction TB
+      a3["React console,<br/>simulator, Docker"] --> b3["System testing<br/>in the browser"]
+    end
+    I1 --> I2 --> I3
+  end
+  R --> INC --> REL["Release for Lab Evaluation 2"]

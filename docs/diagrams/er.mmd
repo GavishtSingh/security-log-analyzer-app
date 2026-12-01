@@ -1,0 +1,50 @@
+erDiagram
+  USERS ||--o{ LOG_FILES : uploads
+  LOG_FILES ||--o{ EVENTS : contains
+  LOG_FILES |o--o{ ALERTS : produces
+  MITRE_TECHNIQUES ||--|{ DETECTION_RULES : classifies
+  DETECTION_RULES ||--o{ ALERTS : raises
+  ALERTS ||--|{ ALERT_EVENTS : has
+  EVENTS ||--o{ ALERT_EVENTS : "cited in"
+  USERS {
+    int id PK
+    varchar username UK
+    varchar password_hash
+    varchar role
+  }
+  LOG_FILES {
+    int id PK
+    int uploaded_by_id FK
+    varchar filename
+    varchar log_format
+  }
+  EVENTS {
+    int id PK
+    int log_file_id FK
+    timestamptz timestamp
+    varchar event_type
+    varchar source_ip
+  }
+  MITRE_TECHNIQUES {
+    varchar id PK
+    varchar name
+    varchar tactic
+  }
+  DETECTION_RULES {
+    int id PK
+    varchar technique_id FK
+    varchar code UK
+    int threshold
+    int window_seconds
+  }
+  ALERTS {
+    int id PK
+    int rule_id FK
+    int log_file_id FK
+    varchar severity
+    varchar status
+  }
+  ALERT_EVENTS {
+    int alert_id PK,FK
+    int event_id PK,FK
+  }

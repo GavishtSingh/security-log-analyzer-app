@@ -1,0 +1,18 @@
+flowchart LR
+  U(["User:<br/>Analyst or<br/>Administrator"])
+  subgraph T1["Presentation tier"]
+    P["React console<br/>(Vite, Tailwind CSS)"]
+  end
+  subgraph T2["Application tier: FastAPI"]
+    direction TB
+    A1["API layer<br/>routers, schemas, security"]
+    A2["Business logic<br/>services, parsers, detection,<br/>triage, simulator"]
+    A3["Data access<br/>SQLAlchemy models"]
+    A1 --> A2 --> A3
+  end
+  subgraph T3["Data tier"]
+    D[("PostgreSQL 18")]
+  end
+  U --> T1
+  T1 -- "REST / JSON,<br/>JWT bearer token" --> T2
+  T2 -- "SQL" --> T3

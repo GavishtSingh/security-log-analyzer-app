@@ -1,0 +1,14 @@
+stateDiagram-v2
+  direction TB
+  [*] --> NEW : rule threshold reached
+  NEW --> INVESTIGATING : start investigating
+  NEW --> FALSE_POSITIVE : dismissed as benign
+  INVESTIGATING --> RESOLVED : attack handled
+  INVESTIGATING --> FALSE_POSITIVE : benign after review
+  RESOLVED --> [*]
+  FALSE_POSITIVE --> [*]
+  note right of NEW
+    Any other change, for example
+    NEW to RESOLVED, is refused
+    with HTTP 409.
+  end note

@@ -1,0 +1,64 @@
+classDiagram
+  direction TB
+  class services {
+    <<module>>
+    +ingest_log(db, user, filename, content, log_format, year)
+  }
+  class parsers {
+    <<module>>
+    +detect_format(lines) str
+    +parse_text(text, log_format, year) ParseResult
+    +classify_auth_message(process, message) dict
+  }
+  class detection {
+    <<module>>
+    +run_rules(events, rules) list
+    +sliding_incidents(events, threshold, window_seconds) list
+    +brute_force_severity(failures, threshold) str
+  }
+  class triage {
+    <<module>>
+    +TRANSITIONS dict
+    +check_transition(current, target)
+  }
+  class security {
+    <<module>>
+    +hash_password(password) str
+    +verify_password(password, password_hash) bool
+    +create_access_token(user) str
+    +get_current_user(token) User
+    +require_admin(user) User
+  }
+  class ParseResult {
+    +str log_format
+    +list events
+    +list rejected
+    +int line_count
+  }
+  class ParsedEvent {
+    +int line_number
+    +datetime timestamp
+    +str event_type
+    +str outcome
+    +str source_ip
+    +str username
+  }
+  class RuleConfig {
+    +str code
+    +int threshold
+    +int window_seconds
+    +bool enabled
+  }
+  class Finding {
+    +str rule_code
+    +str severity
+    +str title
+    +list events
+    +int peak
+  }
+  services ..> parsers : uses
+  services ..> detection : uses
+  parsers ..> ParseResult : returns
+  ParseResult "1" *-- "0..*" ParsedEvent
+  detection ..> RuleConfig : reads
+  detection ..> Finding : returns

@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph L1["Lane 1: upload and detection"]
+    direction TB
+    S((Start)) --> L[Sign in]
+    L --> V{Valid?}
+    V -- No --> L
+    V -- Yes --> U[Upload a log file<br/>or run the simulator]
+    U --> Z{"≤ 10 MB and<br/>format known?"}
+    Z -- No --> R1["Reject (413 / 422)"] --> U
+    Z -- Yes --> P["Parse lines: store valid ones,<br/>record malformed ones"]
+    P --> RU[Run enabled rules]
+    RU --> T{Threshold<br/>reached?}
+    T -- Yes --> AL["Create alert: NEW,<br/>evidence, MITRE technique"]
+    T -- No --> DONE[Show upload summary]
+    AL --> DONE
+  end
+  subgraph L2["Lane 2: alert triage"]
+    direction TB
+    REV[Analyst opens alert] --> INV[Start investigating]
+    INV --> C{Real attack?}
+    C -- Yes --> RES[Respond, mark RESOLVED]
+    C -- No --> FP[Mark FALSE_POSITIVE]
+    RES --> X((End))
+    FP --> X
+  end
+  L1 --> L2

@@ -62,10 +62,10 @@ def test_invalid_equivalence_classes(failures, threshold, error):
 
 # ---------------------------------------------------------------- black box: boundary values
 @pytest.mark.parametrize("failures, expected", [
-    (0, None), (1, None), (4, None),               # around the lower valid edge and the alert boundary
-    (5, "MEDIUM"), (6, "MEDIUM"), (9, "MEDIUM"),
-    (10, "HIGH"), (11, "HIGH"), (19, "HIGH"),
-    (20, "CRITICAL"), (21, "CRITICAL"),
+    (0, None), (1, None), (3, None), (4, None),            # min, min+1, max-1, max of 0..4
+    (5, "MEDIUM"), (6, "MEDIUM"), (8, "MEDIUM"), (9, "MEDIUM"),
+    (10, "HIGH"), (11, "HIGH"), (18, "HIGH"), (19, "HIGH"),
+    (20, "CRITICAL"), (21, "CRITICAL"),                    # min, min+1 of >= 20 (no upper limit)
 ])
 def test_failure_boundaries(failures, expected):
     assert brute_force_severity(failures, 5) == expected

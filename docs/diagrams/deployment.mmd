@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph WS["«device» Analyst workstation"]
+    BR["Web browser<br/>React console"]
+  end
+  subgraph HOST["«device» Server or Docker host"]
+    subgraph APP["«container» app"]
+      UV["uvicorn on port 8000<br/>FastAPI + built React files"]
+    end
+    subgraph DBC["«container» db"]
+      PG[("PostgreSQL 18")]
+      VOL[/"volume pgdata"/]
+      PG --- VOL
+    end
+  end
+  BR -- "HTTP :8000" --> UV
+  UV -- "TCP 5432" --> PG

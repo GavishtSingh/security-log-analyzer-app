@@ -1,0 +1,18 @@
+flowchart TB
+  D3[("D3 Events")]
+  D4[("D4 Detection rules")]
+  P31(("3.1<br/>Load enabled<br/>rules"))
+  P32(("3.2<br/>Select candidate<br/>events per rule"))
+  P33(("3.3<br/>Group by IP<br/>or user"))
+  P34(("3.4<br/>Slide time window,<br/>measure burst"))
+  P35(("3.5<br/>Assign<br/>severity"))
+  P36(("3.6<br/>Build finding<br/>with evidence"))
+  P4(("4.0<br/>Map to MITRE"))
+  D4 -- "code, threshold, window, enabled" --> P31
+  D3 -- "normalized events" --> P32
+  P31 -- "rule settings" --> P32
+  P32 -- "failed logins, 4xx responses, sudo records, logins" --> P33
+  P33 -- "event groups sorted by time" --> P34
+  P34 -- "incidents with peak count" --> P35
+  P35 -- "severity" --> P36
+  P36 -- "finding: rule, IP, user, events" --> P4

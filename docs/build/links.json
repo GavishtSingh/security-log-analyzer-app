@@ -1,0 +1,8 @@
+{
+  "github": "github.com/GavishtSingh/security-log-analyzer-app",
+  "video": "[paste the video link here]",
+  "supervisor": "[lab instructor name]",
+  "tests_total": "74",
+  "bb_wb_tests": "31",
+  "docker_verified": false
+}
