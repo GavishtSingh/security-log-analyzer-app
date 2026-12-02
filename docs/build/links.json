@@ -1,7 +1,7 @@
 {
   "github": "github.com/GavishtSingh/security-log-analyzer-app",
-  "video": "[paste the video link here]",
-  "supervisor": "[lab instructor name]",
+  "video": "https://drive.google.com/file/d/1i34Uvhe9jDBM_cBYHu9j3aDMcrlB2W0M/view?usp=sharing",
+  "supervisor": "Sourav Roy",
   "tests_total": "74",
   "bb_wb_tests": "31",
   "docker_verified": false
