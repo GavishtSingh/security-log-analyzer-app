@@ -1,4 +1,4 @@
-"""Lab evaluation 2 slides (continues the first SE deck's design).
+"""Lab evaluation 2 slides: dark title slide, light content slides with a dark header band.
 
 Run:  python docs/build/build_deck.py [output.pptx]
 """
@@ -19,15 +19,17 @@ LINKS = json.loads((HERE / "links.json").read_text(encoding="utf-8"))
 DEFAULT_OUT = DOCS.parents[1] / "outputs" / "SE_Lab_Eval_2" / "SE_Lab_Eval_2_Security_Log_Analyzer.pptx"
 OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else DEFAULT_OUT
 
-BG, NAVY, ACCENT, SUB, MUTED = "FAFAFC", "0F172A", "0284C7", "475569", "64748B"
-BORDER, RULE, HEAD, RED, GREEN, AMBER = "CBD5E1", "E2E8F0", "1E3A8A", "DC2626", "047857", "B45309"
+BG, NAVY, ACCENT, SUB, MUTED = "F4F6FA", "0F172A", "0F766E", "475569", "64748B"
+BORDER, HEAD, RED, GREEN, AMBER = "DDE3EA", "0F172A", "E11D48", "047857", "B45309"
+INK, INK2, INK_LINE, TEAL_BRIGHT, ON_INK = "0B1220", "131D30", "22304A", "2DD4BF", "94A3B8"
 FONT, MONO = "Segoe UI", "Consolas"
-TOTAL = 5
-FOOTER = "Security Log Analyzer  •  Software Engineering and Testing (UCS503)  •  TIET Patiala"
 
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
 BLANK = prs.slide_layouts[6]
+
+
+DY = 0.0  # vertical shift for content below the header band (set per slide by frame())
 
 
 def rgb(hex_):
@@ -35,9 +37,9 @@ def rgb(hex_):
 
 
 def text(slide, x, y, w, h, runs, size=12, color=NAVY, bold=False, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP,
-         font=FONT, spacing=None):
+         font=FONT, spacing=None, link=None):
     """runs: str, or list of paragraphs; each paragraph is a str or a list of (text, {opts})."""
-    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    box = slide.shapes.add_textbox(Inches(x), Inches(y + DY), Inches(w), Inches(h))
     tf = box.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_right = Inches(0.02)
@@ -59,11 +61,13 @@ def text(slide, x, y, w, h, runs, size=12, color=NAVY, bold=False, align=PP_ALIG
             f.bold = opts.get("bold", bold)
             f.italic = opts.get("italic", False)
             f.color.rgb = rgb(opts.get("color", color))
+    if link:  # link on the whole box: run hyperlinks get underlined, which hides the "_" in URLs
+        box.click_action.hyperlink.address = link
     return box
 
 
 def rect(slide, x, y, w, h, fill, line=None, shape=MSO_SHAPE.RECTANGLE, radius=None):
-    s = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
+    s = slide.shapes.add_shape(shape, Inches(x), Inches(y + DY), Inches(w), Inches(h))
     s.fill.solid()
     s.fill.fore_color.rgb = rgb(fill)
     if line:
@@ -78,7 +82,7 @@ def rect(slide, x, y, w, h, fill, line=None, shape=MSO_SHAPE.RECTANGLE, radius=N
 
 
 def card(slide, x, y, w, h, fill="FFFFFF"):
-    return rect(slide, x, y, w, h, fill, BORDER, MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.05)
+    return rect(slide, x, y, w, h, fill, BORDER, MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.035)
 
 
 def heading(slide, x, y, w, label, color=ACCENT, size=12.5):
@@ -87,7 +91,8 @@ def heading(slide, x, y, w, label, color=ACCENT, size=12.5):
 
 def table(slide, x, y, w, rows, widths, size=10, head_size=10, row_h=0.3, bold_rows=(), color_cells=None,
           mono_cols=(), align_cols=()):
-    shape = slide.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(w), Inches(row_h * len(rows)))
+    shape = slide.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y + DY), Inches(w),
+                                   Inches(row_h * len(rows)))
     tbl = shape.table
     for i, cw in enumerate(widths):
         tbl.columns[i].width = Inches(cw)
@@ -99,7 +104,7 @@ def table(slide, x, y, w, rows, widths, size=10, head_size=10, row_h=0.3, bold_r
             cell.margin_top = cell.margin_bottom = Inches(0.025)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             cell.fill.solid()
-            cell.fill.fore_color.rgb = rgb(HEAD if r == 0 else ("FFFFFF" if r % 2 else "F8FAFC"))
+            cell.fill.fore_color.rgb = rgb(HEAD if r == 0 else ("FFFFFF" if r % 2 else "F1F5F9"))
             tf = cell.text_frame
             tf.word_wrap = True
             p = tf.paragraphs[0]
@@ -123,7 +128,7 @@ def picture(slide, path, x, y, w=None, h=None, border=True):
         kwargs["width"] = Inches(w)
     if h:
         kwargs["height"] = Inches(h)
-    pic = slide.shapes.add_picture(str(path), Inches(x), Inches(y), **kwargs)
+    pic = slide.shapes.add_picture(str(path), Inches(x), Inches(y + DY), **kwargs)
     if border:
         pic.line.color.rgb = rgb(BORDER)
         pic.line.width = Pt(0.75)
@@ -134,17 +139,24 @@ def notes(slide, body):
     slide.notes_slide.notes_text_frame.text = body
 
 
-def frame(n, title, part, subtitle):
+def prompt_badge(slide, x, y, size=0.46):
+    """The deck's motif: a terminal prompt in a teal tile."""
+    rect(slide, x, y, size, size, ACCENT, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.18)
+    text(slide, x, y, size, size, ">_", size=size * 26, bold=True, font=MONO, color="FFFFFF",
+         align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def frame(title, subtitle):
+    global DY
+    DY = 0.0
     s = prs.slides.add_slide(BLANK)
     s.background.fill.solid()
     s.background.fill.fore_color.rgb = rgb(BG)
-    rect(s, 0.8, 0.35, 11.73, 0.02, ACCENT)
-    text(s, 7.5, 0.42, 5.03, 0.35, part, size=9.5, bold=True, color=ACCENT, align=PP_ALIGN.RIGHT)
-    text(s, 0.8, 0.4, 9.0, 0.45, title, size=20, bold=True)
-    text(s, 0.8, 0.85, 11.73, 0.35, subtitle, size=11, color=SUB)
-    rect(s, 0.8, 7.05, 11.73, 0.01, RULE)
-    text(s, 0.8, 7.08, 8.0, 0.3, FOOTER, size=9, color=MUTED)
-    text(s, 10.5, 7.08, 2.03, 0.3, f"Slide {n} of {TOTAL}", size=9, color=MUTED, align=PP_ALIGN.RIGHT)
+    rect(s, 0, 0, 13.333, 1.08, INK)
+    prompt_badge(s, 0.8, 0.31)
+    text(s, 1.42, 0.17, 11.1, 0.48, title, size=21, bold=True, color="FFFFFF")
+    text(s, 1.42, 0.63, 11.1, 0.35, subtitle, size=11, color=ON_INK)
+    DY = 0.12  # balances the space above and below the content
     return s
 
 
@@ -153,27 +165,51 @@ size, cb, ci, cpm = PLAN["size"], PLAN["cocomo_basic"], PLAN["cocomo_intermediat
 # ------------------------------------------------------------ 1 title
 s = prs.slides.add_slide(BLANK)
 s.background.fill.solid()
-s.background.fill.fore_color.rgb = rgb(BG)
-rect(s, 1.2, 1.5, 0.12, 4.5, ACCENT)
-text(s, 1.7, 1.55, 10, 0.8, "SECURITY LOG ANALYZER", size=40, bold=True)
-text(s, 1.7, 2.4, 10.5, 0.45, "Lab Evaluation 2: Implementation, Project Planning and Testing", size=19, bold=True,
-     color=ACCENT)
-text(s, 1.7, 2.85, 10, 0.4, "Course Code: UCS503 (Software Engineering and Testing)", size=15, bold=True, color=SUB)
-card(s, 1.6, 3.55, 8.5, 2.45)
-text(s, 1.6, 3.85, 8.5, 0.35, "PROJECT GROUP MEMBERS", size=12, bold=True, color=ACCENT, align=PP_ALIGN.CENTER)
+s.background.fill.fore_color.rgb = rgb(INK)
+prompt_badge(s, 0.9, 1.0, size=0.62)
+text(s, 1.72, 1.1, 5.5, 0.45, "UCS503  ·  Software Engineering and Testing", size=13, font=MONO, color=TEAL_BRIGHT,
+     anchor=MSO_ANCHOR.MIDDLE)
+text(s, 0.9, 1.85, 6.6, 1.5, ["Security Log", "Analyzer"], size=46, bold=True, color="FFFFFF")
+text(s, 0.9, 3.45, 6.6, 0.8, [[("Lab Evaluation 2", {"bold": True, "color": "FFFFFF"})],
+                              "Implementation, Project Planning and Testing"], size=17, color="CBD5E1")
+
+# terminal panel: a real brute-force burst and the alert the app raises for it
+card_x, card_y, card_w, card_h = 7.75, 1.0, 4.75, 3.35
+rect(s, card_x, card_y, card_w, card_h, INK2, INK_LINE, MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.04)
+for i, dot in enumerate(("F43F5E", "F59E0B", "10B981")):
+    rect(s, card_x + 0.2 + i * 0.2, card_y + 0.17, 0.11, 0.11, dot, shape=MSO_SHAPE.OVAL)
+text(s, card_x + 0.85, card_y + 0.1, 3.5, 0.25, "/var/log/auth.log", size=8.5, font=MONO, color="64748B")
+log_lines = [
+    ("10:14:01 sshd[2211]: Accepted publickey for deploy from 192.0.2.14", "64748B"),
+    ("10:14:02 sshd[2213]: Failed password for root from 203.0.113.7", "FDA4AF"),
+    ("10:14:03 sshd[2213]: Failed password for root from 203.0.113.7", "FDA4AF"),
+    ("10:14:05 sshd[2213]: Failed password for root from 203.0.113.7", "FDA4AF"),
+    ("10:14:06 sshd[2213]: Failed password for root from 203.0.113.7", "FDA4AF"),
+    ("10:14:08 sshd[2213]: Failed password for root from 203.0.113.7", "FDA4AF"),
+    ("10:14:09 CRON[2230]: session opened for user root by (uid=0)", "64748B"),
+]
+for i, (line, color) in enumerate(log_lines):
+    text(s, card_x + 0.2, card_y + 0.48 + i * 0.29, card_w - 0.3, 0.28, line, size=8, font=MONO, color=color)
+rect(s, card_x + 0.2, card_y + 2.62, card_w - 0.4, 0.5, "3B0A1A", "9F1239", MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.2)
+text(s, card_x + 0.2, card_y + 2.62, card_w - 0.4, 0.5,
+     [[("ALERT  ", {"bold": True, "color": "FB7185"}), ("BRUTE_FORCE · T1110.001 · MEDIUM", {"color": "FFE4E6"})]],
+     size=10, font=MONO, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+
+text(s, 0.9, 4.95, 6, 0.3, "PROJECT GROUP MEMBERS", size=10.5, bold=True, color=TEAL_BRIGHT)
 members = [("Gavisht Singh", "1024030358"), ("Kartikeya Khullar", "1024030355"), ("Nishant Bimra", "1024030354")]
 for i, (name, roll) in enumerate(members):
-    y = 4.3 + i * 0.45
-    text(s, 3.2, y, 2.9, 0.4, name, size=15, bold=True)
-    text(s, 6.2, y, 2.9, 0.4, f"Roll No: {roll}", size=15, bold=True)
-text(s, 1.7, 6.3, 10, 0.4, "Continues the Lab Evaluation 1 presentation (feasibility, requirements, UML design, SDLC model).",
-     size=12, color=MUTED)
+    x = 0.9 + i * 3.92
+    rect(s, x, 5.35, 3.68, 1.0, INK2, INK_LINE, MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08)
+    text(s, x + 0.25, 5.45, 3.3, 0.45, name, size=16, bold=True, color="FFFFFF", anchor=MSO_ANCHOR.MIDDLE)
+    text(s, x + 0.25, 5.87, 3.3, 0.35, f"Roll No. {roll}", size=11.5, font=MONO, color=ON_INK)
+text(s, 0.9, 6.7, 11.6, 0.35, "Continues the Lab Evaluation 1 presentation: feasibility, requirements, UML design and SDLC model.",
+     size=11, color="64748B")
 notes(s, "Nishant: Good morning. We are presenting the second evaluation of our Security Log Analyzer. "
          "In the first evaluation we showed the requirements, the UML design and the incremental model. "
          "Today: the running application, project planning with COCOMO and CPM, and white-box and black-box testing.")
 
 # ------------------------------------------------------------ 2 code and demo
-s = frame(1, "Running Application: Code and Demo", "PART 5: IMPLEMENTATION",
+s = frame("Running Application: Code and Demo",
           "The increment promised in Lab Evaluation 1, built and running: FastAPI + React + PostgreSQL")
 picture(s, DOCS / "screenshots" / "dashboard.png", 0.8, 1.3, w=7.2)
 text(s, 0.8, 5.84, 7.2, 0.3, "SOC console dashboard: alerts by severity, MITRE ATT&CK techniques, top source IPs",
@@ -188,10 +224,13 @@ for i, (value, label) in enumerate([(f"{size['delivered_sloc']:,}", "lines of co
 
 card(s, 8.25, 1.3, 4.28, 5.65)
 heading(s, 8.5, 1.45, 3.9, "Source code (GitHub)")
-text(s, 8.5, 1.78, 3.95, 0.35, LINKS["github"], size=10.5, bold=True, color=NAVY)
+text(s, 8.5, 1.78, 3.95, 0.35, LINKS["github"], size=10.5, bold=True, color=NAVY, link="https://" + LINKS["github"])
 heading(s, 8.5, 2.22, 3.9, "Demo video (1 minute)")
 video_ok = LINKS["video"].startswith("http")
-text(s, 8.5, 2.55, 3.9, 0.35, LINKS["video"], size=11.5, bold=True, color=NAVY if video_ok else AMBER)
+if video_ok:
+    text(s, 8.5, 2.53, 3.95, 0.45, LINKS["video"], size=8.5, font=MONO, color=NAVY, link=LINKS["video"])
+else:
+    text(s, 8.5, 2.55, 3.9, 0.35, LINKS["video"], size=11.5, bold=True, color=AMBER)
 heading(s, 8.5, 3.05, 3.9, "What the video shows")
 steps = [
     ("Sign in", "JWT login, Admin and Analyst roles (FR-1)"),
@@ -215,7 +254,7 @@ notes(s, "Nishant (1 minute, video): This is the application from the design we 
          "Gavisht will now explain how we planned the effort and the schedule.")
 
 # ------------------------------------------------------------ 3 COCOMO
-s = frame(2, "Cost Estimation: Basic COCOMO", "PART 6: PROJECT PLANNING",
+s = frame("Cost Estimation: Basic COCOMO",
           "Effort and development time estimated from delivered source lines (KLOC), organic mode")
 card(s, 0.8, 1.3, 3.75, 5.6)
 heading(s, 1.0, 1.42, 3.4, "1. Size of the delivered code")
@@ -278,9 +317,9 @@ notes(s, f"Gavisht: To estimate effort we used Basic COCOMO. The delivered code 
          "which matches the schedule on the next slide.")
 
 # ------------------------------------------------------------ 4 CPM
-s = frame(3, "Project Scheduling: AoN Network and Critical Path", "PART 6: PROJECT PLANNING",
+s = frame("Project Scheduling: AoN Network and Critical Path",
           "Activities follow the subcomponents of the class diagram; forward and backward pass give ES, EF, LS, LF and slack")
-picture(s, DOCS / "figures" / "aon.png", 0.8, 1.22, w=9.0, border=False)
+picture(s, DOCS / "figures" / "aon.png", 0.8, 1.3, w=8.95)
 card(s, 9.95, 1.3, 2.58, 3.6)
 heading(s, 10.12, 1.42, 2.3, "Critical path", color=RED)
 text(s, 10.12, 1.78, 2.3, 0.7, " → ".join(cpm["critical_path"]), size=13, bold=True, color=RED)
@@ -308,7 +347,7 @@ notes(s, f"Gavisht: We split the work into eleven activities that follow the cla
          "Kartikeya will now show how we tested the code.")
 
 # ------------------------------------------------------------ 5 white box
-s = frame(4, "White-Box Testing: Control Flow Graph and Cyclomatic Complexity", "PART 7: SOFTWARE TESTING",
+s = frame("White-Box Testing: Control Flow Graph and Cyclomatic Complexity",
           "Function under test: brute_force_severity() in backend/app/detection.py, which sets the severity of every brute-force alert")
 code = [
     ("66", "if threshold < 1:", "1"),
@@ -323,8 +362,8 @@ code = [
     ("75", "    return HIGH", "10"),
     ("76", "return CRITICAL", "11"),
 ]
-rect(s, 0.8, 1.3, 4.15, 4.45, "0F172A", shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.03)
-text(s, 0.98, 1.38, 3.9, 0.32, "def brute_force_severity(failures, threshold=5):", size=9.5, font=MONO, color="7DD3FC")
+rect(s, 0.8, 1.3, 4.15, 4.45, INK, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.03)
+text(s, 0.98, 1.38, 3.9, 0.32, "def brute_force_severity(failures, threshold=5):", size=9.5, font=MONO, color=TEAL_BRIGHT)
 for i, (ln, src, node) in enumerate(code):
     y = 1.72 + i * 0.355
     text(s, 0.95, y, 0.35, 0.3, ln, size=9, font=MONO, color="64748B")
@@ -339,7 +378,7 @@ text(s, 0.98, 5.95, 3.85, 0.95, [
     [("V(G) = regions = ", {}), ("6", {"bold": True, "color": ACCENT}),
      ("   (radon tool also reports 6)", {"color": MUTED, "font": FONT, "size": 9})],
 ], size=10.5, font=MONO, spacing=2)
-picture(s, DOCS / "figures" / "cfg.png", 5.1, 1.25, h=5.7, border=False)
+picture(s, DOCS / "figures" / "cfg.png", 5.12, 1.3, h=5.55)
 rows = [["Path", "Nodes", "Input (failures, t)", "Expected", "Result"],
         ["P1", "1-2-12", "(3, 0)", "ValueError", "Pass"],
         ["P2", "1-3-4-12", "(−1, 5)", "ValueError", "Pass"],
@@ -360,7 +399,7 @@ notes(s, "Kartikeya: For white-box testing we took brute_force_severity, the fun
          "case for each path. All six pass.")
 
 # ------------------------------------------------------------ 6 black box
-s = frame(5, "Black-Box Testing: Equivalence Partitioning and Boundary Values", "PART 7: SOFTWARE TESTING",
+s = frame("Black-Box Testing: Equivalence Partitioning and Boundary Values",
           "Same function, tested only from its specification: failures ≥ 0 and threshold ≥ 1 (default 5)")
 heading(s, 0.8, 1.3, 6, "Equivalence partitioning (threshold = 5)")
 ecp = [["Class", "Input condition", "Test value", "Expected", "Result"],
